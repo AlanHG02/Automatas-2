@@ -1,3 +1,45 @@
+"""
+quadruples.py
+--------------
+FASE 2 - Generador de código intermedio (parte 1): AST -> cuádruplos.
+
+Recorre el árbol sintáctico (AST) que ya fue validado en la Fase 1 y lo
+traduce a una lista de cuádruplos (op, arg1, arg2, resultado).
+
+IMPORTANTE: este módulo NO repite el análisis semántico. Da por hecho
+que el programa ya pasó por `SemanticAnalyzer` sin errores y reutiliza
+su tabla de símbolos (`SymbolTable`) como fuente de verdad para los pines
+y las variables declaradas. Si se le entrega un programa con errores
+semánticos, el comportamiento no está definido (main.py nunca lo hace).
+
+-------------------------------------------------------------------
+Repertorio de cuádruplos
+-------------------------------------------------------------------
+  op            arg1     arg2    resultado   significado
+  ------------  -------  ------  ----------  ------------------------------
+  + - * / %     a        b       t           t = a (op) b
+  < <= > >= == != a      b       t           t = 1 si se cumple, 0 si no
+  UMINUS        a        _       t           t = -a
+  =             a        _       v           v = a            (v: variable)
+  PARAM         a        _       _           empuja el argumento a
+  CALL          f        n       t | _       t = f(últimos n PARAM); t
+                                              se omite si f no devuelve valor
+  LABEL         _        _       L           define la etiqueta L
+  GOTO          _        _       L           salto incondicional a L
+  IF_FALSE      c        _       L           si c == 0 salta a L; si no,
+                                              continúa con el siguiente
+  FUNC_BEGIN    f        _       _           inicio de la función f
+  RETURN        a        _       _           retorna a
+  FUNC_END      f        _       _           fin de la función f
+
+Los operandos pueden ser constantes, variables (memoria), temporales
+(`t1`, `t2`, ... se asignan una sola vez) y etiquetas.
+
+Las llamadas a "funciones" del DSL son llamadas a las funciones externas
+del núcleo de Arduino (pinMode, digitalWrite, digitalRead, delay), según
+`hardware_catalog.ARDUINO_API`. El programa completo se envuelve en una
+función `main`.
+"""
 
 from dataclasses import dataclass
 from typing import List, Optional

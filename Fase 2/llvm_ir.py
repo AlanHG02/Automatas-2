@@ -1,3 +1,39 @@
+"""
+llvm_ir.py
+-----------
+FASE 2 - Generador de código intermedio (parte 2): cuádruplos -> LLVM IR.
+
+Toma la lista de cuádruplos producida por `quadruples.QuadrupleGenerator`
+y la tabla de símbolos de la Fase 1 y emite un módulo LLVM IR en formato
+de texto (.ll). Tampoco repite el análisis semántico.
+
+Correspondencia de conceptos
+----------------------------
+  Variable del DSL (var x)     alloca i32 en el bloque `entry`  (%x.addr),
+                               lectura con `load`, escritura con `store`.
+                               Se inicializan a 0 en `entry`, de modo que
+                               ninguna lectura es de memoria sin definir.
+  Contador de `repeat`         igual que una variable, con nombre `$repN`.
+  Temporal tN                  valor SSA (%tN): se define una sola vez.
+  Operadores + - * / %         add / sub / mul / sdiv / srem  (i32 con signo)
+  Operadores relacionales      icmp slt|sle|sgt|sge|eq|ne  (resultado i1)
+                               y, si el valor se usa como número, `zext`
+                               a i32 (como en C: verdadero = 1).
+  LABEL / GOTO / IF_FALSE      bloques básicos / `br label` / `br i1`
+  PARAM + CALL                 `call` a funciones externas declaradas con
+                               `declare` (pinMode, digitalWrite, ...)
+  Programa                     `define i32 @main()`
+
+Notas de portabilidad
+---------------------
+* Usa punteros opacos (`ptr`): requiere LLVM 15 o superior (se probó con
+  LLVM 18). No se fija `target triple` para poder ejecutarlo en el equipo
+  anfitrión con `lli`; para una placa real se compilaría con
+  `llc -mtriple=avr` y se enlazaría con el núcleo de Arduino.
+* Los enteros son de 32 bits con signo. Un literal mayor que 2^31-1
+  (aceptado por la Fase 1 por compatibilidad con el `unsigned long` de
+  delay) se escribe en complemento a dos.
+"""
 
 from typing import Dict, List, Optional, Set
 
